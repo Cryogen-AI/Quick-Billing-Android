@@ -1,0 +1,22 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "ai.cryogen.quickbilling"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "ai.cryogen.quickbilling"
+        minSdk 24
+        targetSdk 35
+        versionCode 3
+        versionName "1.2.0" // also in BuildInfo.java
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    lint { abortOnError false }
+}
+// No libraries: the app uses only what Android itself has.
