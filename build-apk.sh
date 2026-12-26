@@ -12,8 +12,9 @@ CODE=$(sed -n 's/.*versionCode \([0-9]*\).*/\1/p' app/build.gradle)
 grep -q "VERSION = \"$VERSION\"" $SRC/java/ai/cryogen/quickbilling/BuildInfo.java || { echo "BuildInfo.java and build.gradle have different versions"; exit 1; }
 rm -rf $OUT; mkdir -p $OUT/classes dist
 
+# This APK targets Android 15 (Ubuntu's SDK is old); the Play Store bundle from Android Studio targets 16.
 # Gradle takes the package name from build.gradle; aapt wants it in the manifest.
-sed 's/<manifest /<manifest package="ai.cryogen.quickbilling" /' $SRC/AndroidManifest.xml > $OUT/AndroidManifest.xml
+sed 's/<manifest /<manifest package="ai.cryogen.quickbilling" /; /android:enableOnBackInvokedCallback=/d' $SRC/AndroidManifest.xml > $OUT/AndroidManifest.xml
 aapt package -f -m -J $OUT -M $OUT/AndroidManifest.xml -S $SRC/res -A $SRC/assets -I "$SDK" \
 	--custom-package ai.cryogen.quickbilling --min-sdk-version 24 --target-sdk-version 35 \
 	--version-code "$CODE" --version-name "$VERSION" -0 wasm -0 webp -F $OUT/app.unaligned.apk

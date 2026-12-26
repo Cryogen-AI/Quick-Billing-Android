@@ -156,6 +156,18 @@ div.empty { display: grid; justify-items: center; gap: 12px; }
 .scan-btn { width: 50px; height: 50px; display: grid; place-items: center; border-radius: 15px; background: var(--grad); color: #fff; flex: none; }
 .field label { display: block; margin-bottom: 7px; font-size: 14.5px; font-weight: 600; }
 .field > small { display: block; margin-top: 5px; }
+.party { display: grid; grid-template-columns: minmax(0, 1fr) 46px minmax(0, 1.1fr); gap: 8px; }
+.party > * { height: 48px; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line); }
+.party .i { width: 20px; height: 20px; flex: none; }
+.party .who { display: flex; align-items: center; gap: 7px; padding: 0 8px 0 11px; font-size: 15px; font-weight: 600; text-align: left; }
+.party .who span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.party .who .i:last-child { width: 16px; height: 16px; color: var(--muted); transform: rotate(90deg); }
+.party .who .i:first-child, .party .plus { color: var(--accent); }
+.party .plus { display: grid; place-items: center; }
+.party .wa { display: flex; align-items: center; gap: 7px; padding: 0 8px 0 11px; }
+.party .wa .i { color: #14a150; }
+.party .wa input { flex: 1; width: 100%; min-width: 0; height: 100%; border: 0; background: none; outline: 0; font-size: 15px; }
+.party .wa:focus-within { box-shadow: inset 0 0 0 2px var(--brand); }
 .input { display: flex; align-items: center; min-height: 52px; border-radius: 14px; background: var(--soft); box-shadow: inset 0 0 0 1.5px var(--line); }
 .input > .i { margin-left: 14px; color: var(--muted); }
 .input input { flex: 1; width: 100%; min-width: 0; height: 52px; padding: 0 14px; border: 0; background: none; outline: 0; }

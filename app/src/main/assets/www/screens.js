@@ -235,6 +235,18 @@ const before_tax = () => (S.setup.rates_include_tax ? "Tax included" : "Before t
 const cart_total = (c) => c.items.reduce((sum, r) => sum + num(r.qty) * num(r.rate), 0);
 const cart_line = (c, code) => c.items.find((r) => r.item_code === code);
 
+/* The bill's customer: choose, add a new one, WhatsApp number. On the items and on the review screen. */
+const party_html = (c) => `<div class="party"><button class="who" data-act="customer" aria-label="Customer: ${esc(c.customer_name || "none")}">${icon("user")}<span>${esc(c.customer_name || "Customer")}</span>${icon("next")}</button>
+	<button class="plus" data-act="customer-add" aria-label="New customer">${icon("plus")}</button>
+	<label class="wa">${icon("whatsapp")}<input id="f-phone" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="WhatsApp" aria-label="WhatsApp number" value="${esc(c.phone || "")}"></label></div>`;
+const bind_phone = () => { const el = $("#f-phone"); el && el.addEventListener("input", () => { const now = cart(BILL); now.phone = el.value.trim(); save_cart(now, BILL); }); };
+function paint_party() {
+	const el = $("#party");
+	if (!el || document.activeElement === $("#f-phone")) return; // not while the number is typed
+	el.innerHTML = party_html(cart(BILL));
+	bind_phone();
+}
+
 function put(row, change, kind = S.kind) {
 	const c = cart(kind);
 	let line = cart_line(c, row.item_code);
@@ -260,6 +272,7 @@ async function customer_rates(c, only) {
 VIEWS.bill = (v, _args, live) => {
 	const editing = cart().editing;
 	v.innerHTML = `<header class="sticky"><div class="seg" role="group" aria-label="Type">${[[BILL, "Sell"], [RECEIPT, "Receive stock"]].map(([k, l]) => `<button data-act="kind" data-kind="${k}" aria-pressed="${k === S.kind}">${l}</button>`).join("")}</div>
+			${S.kind === BILL ? '<div id="party"></div>' : ""}
 			<div class="find"><label class="search">${icon("search")}<input id="find" type="search" placeholder="Search item or barcode" aria-label="Search item or barcode" autocomplete="off" enterkeyhint="search"></label>
 			<button class="scan-btn" data-act="scan-add" aria-label="Scan barcode">${icon("scan")}</button>
 			<button class="look-btn" data-act="look" aria-label="${look() === "grid" ? "Show as list" : "Show as grid"}">${icon(look() === "grid" ? "list" : "grid")}</button></div>
@@ -321,6 +334,7 @@ VIEWS.bill = (v, _args, live) => {
 const stepper = (code, n) => `<span class="step"><button data-act="less" data-code="${esc(code)}" aria-label="One less">${icon("minus")}</button><button class="n" data-act="line" data-code="${esc(code)}" aria-label="Change quantity and rate">${qty(n)}</button><button data-act="plus" data-code="${esc(code)}" aria-label="One more">${icon("plus")}</button></span>`;
 
 function cart_bar() {
+	paint_party();
 	const el = $("#cartbar");
 	if (!el) return;
 	const c = cart(), n = c.items.length;
@@ -418,21 +432,19 @@ function paint_review() {
 	const y = v.scrollTop;
 	v.innerHTML = `${sub_head(selling ? "Review bill" : c.editing ? "Edit receipt" : "Review receipt", `<button class="round" data-act="clear-cart" aria-label="Clear all">${icon("trash")}</button>`)}
 		<div class="pad has-foot">
-		<section class="card list">${selling
-			? `<button class="row" data-act="customer"><span class="pic c0">${icon("user")}</span><span class="grow"><small>Customer</small><b>${esc(c.customer_name || "Choose a customer")}</b></span>${icon("next")}</button>`
-			: `<button class="row" data-act="supplier"><span class="pic c1">${icon("truck")}</span><span class="grow"><small>Supplier (optional)</small><b>${esc(c.supplier_name || "Choose a supplier")}</b></span>${icon("next")}</button>`}</section>
+		${selling ? party_html(c) : `<section class="card list"><button class="row" data-act="supplier"><span class="pic c1">${icon("truck")}</span><span class="grow"><small>Supplier (optional)</small><b>${esc(c.supplier_name || "Choose a supplier")}</b></span>${icon("next")}</button></section>`}
 		<h2>Items</h2><section class="card list">${c.items.map((r) => `<div class="row item"><button class="tap" data-act="line" data-code="${esc(r.item_code)}"><span class="grow"><b>${esc(r.item_name)}</b><small>${qty(r.qty)} × ${money(r.rate)} = <b>${money(r.qty * r.rate)}</b></small>${selling && r.is_stock_item && num(r.qty) > num(r.available_qty) ? `<span class="chip red">Only ${qty(Math.max(0, r.available_qty))} in stock</span>` : ""}</span></button>${stepper(r.item_code, r.qty)}</div>`).join("")}</section>
 		<button class="text-btn wide" data-act="back">${icon("plus")} Add more items</button>
 		${selling
 			? `${(S.setup.payment_modes || []).length ? `<h2>Payment</h2><div class="chips" role="group" aria-label="Payment">${[...S.setup.payment_modes, ""].map((m) => `<button data-act="mode" data-mode="${esc(m)}" aria-pressed="${m === (c.mode || "")}">${esc(m || "Pay Later")}</button>`).join("")}</div>` : ""}
-				${S.setup.can_send_bill ? `<label class="switch"><input type="checkbox" id="send" ${(c.send ?? S.setup.send_on_whatsapp) ? "checked" : ""}><span>Send the bill on WhatsApp</span></label>${(c.send ?? S.setup.send_on_whatsapp) ? field("phone", "WhatsApp number", { value: c.phone || "", attrs: 'inputmode="tel" placeholder="919876543210"', hint: "Country code and number" }) : ""}` : ""}
+				${S.setup.can_send_bill ? `<label class="switch"><input type="checkbox" id="send" ${(c.send ?? S.setup.send_on_whatsapp) ? "checked" : ""}><span>Send the bill on WhatsApp</span></label>` : ""}
 				<section class="card totals" id="totals">${totals_html(v.totals, c)}</section>`
 			: `<h2>Details</h2><section class="card pad-in">${field("invoice", "Invoice number (optional)", { value: c.invoice })}${c.editing ? "" : field("date", "Received on", { value: c.date || days_ago(0), type: "date", attrs: `max="${days_ago(0)}"` })}</section>
 				<section class="card totals"><p class="sum"><span>Total cost</span><b>${money(cart_total(c))}</b></p></section>`}
 		</div><footer class="foot"><button class="btn big" data-act="submit">${selling ? `Submit bill` : c.editing ? "Save changes" : "Receive stock"}</button></footer>`;
 	v.scrollTop = y;
 	const bind = (id, key) => { const el = $("#" + id); el && el.addEventListener("input", () => { const now = cart(); now[key] = el.value.trim(); save_cart(now); }); };
-	bind("f-invoice", "invoice"); bind("f-date", "date"); bind("f-phone", "phone");
+	bind("f-invoice", "invoice"); bind("f-date", "date"); bind_phone();
 	const send = $("#send");
 	send && send.addEventListener("change", () => { const now = cart(); now.send = send.checked; save_cart(now); paint_review(); });
 	if (selling) preview();
@@ -460,8 +472,10 @@ ACT.mode = (b) => { const c = cart(); c.mode = b.dataset.mode; save_cart(c); $$(
 ACT["clear-cart"] = async () => { if (await ask("Clear all items?", "Everything on this list is removed.", "Clear", true)) { save_cart(null); S.stack = []; draw(); } };
 
 const lookup = (kind) => (txt) => capi("lookup", { kind, txt });
-ACT.customer = async () => {
-	let r = await pick("Customer", lookup("customer"), { extra: `<button class="row new" data-act="customer-new"><span class="pic c0">${icon("plus")}</span><span class="grow"><b>New customer</b></span></button>`, empty: "No customer found." });
+ACT.customer = () => choose_customer();
+ACT["customer-add"] = () => choose_customer(true);
+async function choose_customer(create) {
+	let r = create ? { create } : await pick("Customer", lookup("customer"), { extra: `<button class="row new" data-act="customer-new"><span class="pic c0">${icon("plus")}</span><span class="grow"><b>New customer</b></span></button>`, empty: "No customer found." });
 	if (r && r.create) {
 		r = await sheet("New customer", `<form data-submit="customer">${field("customer_name", "Name", { attrs: 'autocapitalize="words" autocomplete="off"' })}${field("whatsapp_number", "WhatsApp number", { attrs: 'inputmode="tel" placeholder="919876543210" autocomplete="off"', hint: "Country code and number" })}<button class="btn big">Save customer</button></form>`, (el) => $("input", el).focus());
 	}
@@ -471,10 +485,10 @@ ACT.customer = async () => {
 	save_cart(c, BILL);
 	repaint();
 	const tasks = [customer_rates(c)];
-	if (S.setup.can_send_bill && !r.phone) tasks.push(capi("customer", { customer: r.value }).then((d) => { const now = cart(BILL); if (now.customer === r.value && d.whatsapp_number) { now.phone = d.whatsapp_number; save_cart(now, BILL); } }).catch(() => {}));
+	if (!r.phone) tasks.push(capi("customer", { customer: r.value }).then((d) => { const now = cart(BILL); if (now.customer === r.value && d.whatsapp_number) { now.phone = d.whatsapp_number; save_cart(now, BILL); } }).catch(() => {}));
 	await Promise.all(tasks);
 	repaint();
-};
+}
 ACT["customer-new"] = () => close_sheet({ create: 1 });
 SUBMIT.customer = async (form) => {
 	const d = form_data(form);
@@ -496,6 +510,7 @@ ACT.submit = async (b) => {
 	const kind = S.kind, c = cart(kind), selling = kind === BILL;
 	if (store.get(pending_key())) return resume_pending();
 	if (selling && !c.customer) return ACT.customer();
+	if (selling && !c.phone && S.setup.can_send_bill && (c.send ?? S.setup.send_on_whatsapp)) { $("#f-phone").focus(); return toast("Enter the WhatsApp number to send the bill to.", "bad"); }
 	if (selling) {
 		const short = c.items.filter((r) => r.is_stock_item && num(r.qty) > num(r.available_qty));
 		if (short.length && !(await ask("Bill more than the stock?", short.map((r) => `${r.item_name}: ${qty(r.qty)} on the bill, ${qty(Math.max(0, r.available_qty))} in stock`).join("\n"), "Bill anyway"))) return;

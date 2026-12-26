@@ -6,7 +6,7 @@ Android 7 or later. The site needs the `quick_billing` version that has `quick_b
 ## Build
 
 **Android Studio:** open this folder and press Run. For the Play Store: *Build > Generate Signed
-App Bundle*, with your own key.
+App Bundle*, with your own key (Google Play needs target API 36, set in `app/build.gradle`).
 
 **Ubuntu, without Android Studio:** `./build-apk.sh` makes `dist/quick-billing.apk` (the needed
 packages are listed at the top of the script). Sign with your own key:
