@@ -173,6 +173,18 @@ class Bridge {
 		});
 	}
 
+	/** A page of the signed-in site, in the phone's browser. */
+	@JavascriptInterface
+	public boolean openSite(String path) {
+		if (!path.startsWith("/") || path.startsWith("//") || session.server().isEmpty()) return false;
+		try {
+			activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(session.server() + path)));
+			return true;
+		} catch (ActivityNotFoundException e) {
+			return false;
+		}
+	}
+
 	@JavascriptInterface
 	public void bars(final boolean dark) {
 		activity.runOnUiThread(new Runnable() {

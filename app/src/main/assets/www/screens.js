@@ -68,7 +68,7 @@ const form_data = (form) => Object.fromEntries([...new FormData(form)].map(([k, 
 function login_screen(message) {
 	const site = S.server || store.get("last_server", "") || LIVE_SITE, live = site === LIVE_SITE;
 	app.innerHTML = `<main class="login"><div class="login-art" aria-hidden="true"></div>
-		<header><div class="logo"><img src="cryogen-mark.svg" alt=""><div><b>Cryogen.<span>AI</span></b><small>Intelligence. Automated.</small></div></div>
+		<header><div class="logo"><img src="cryogen-tile.webp" alt=""><div><b>Cryogen.<span>AI</span></b><small>Intelligence. Automated.</small></div></div>
 			<p class="headline">Your business,<br><span>one sign-in</span> away</p></header>
 		<section><h1>Welcome back</h1><p class="lead">Sign in to your counter.</p>
 		<form class="card" data-submit="login" novalidate>
@@ -175,8 +175,8 @@ ACT.redraw = () => draw();
 VIEWS.home = async (v, _args, live) => {
 	const hour = new Date().getHours();
 	const hello = hour >= 4 && hour < 12 ? "Good morning" : hour >= 12 && hour < 17 ? "Good afternoon" : "Good evening";
-	v.innerHTML = `<header class="top"><div class="grow"><small>${hello}</small><h1>${esc(S.full_name)}</h1></div>
-			<button class="company" data-act="company" ${S.companies.length < 2 ? "disabled" : ""}>${icon("shop")}<span>${esc(S.setup.company_name || S.company)}</span>${S.companies.length > 1 ? icon("down") : ""}</button></header>
+	v.innerHTML = `<header class="top"><img class="mark" src="cryogen-mark.webp" alt="Cryogen.AI"><div class="grow"><small>${hello}</small><h1>${esc(S.full_name)}</h1></div>
+			<button class="company" data-act="company" ${S.companies.length < 2 ? "disabled" : ""}>${icon("shop")}<span>${esc(S.setup.company_name || S.company)}</span>${S.companies.length > 1 ? icon("down") : ""}</button></header>${sub_note()}
 		<div class="pad"><div class="seg" role="group" aria-label="Period">${PERIODS.map(([id, l]) => `<button data-act="period" data-id="${id}" aria-pressed="${id === S.period}">${l}</button>`).join("")}</div>
 		<div id="dash">${loading(4)}</div></div>`;
 	try {
@@ -764,6 +764,9 @@ VIEWS.report = async (v, _args, live) => {
 ACT["report-range"] = (b) => { S.report = b.dataset.id; draw(); };
 
 /* ================= taps and forms ================= */
+
+ACT.plans = (b) => open_plans(b.dataset.url || S.setup.subscription.url);
+ACT["close-note"] = (b) => { S.note_closed = S.setup.subscription.message; b.closest(".sub-note").remove(); };
 
 ACT["sheet-close"] = () => close_sheet();
 ACT["sheet-yes"] = () => close_sheet(true);

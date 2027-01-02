@@ -125,8 +125,23 @@ const icon = (name, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria
 
 /* ---- layers: toast, sheet, busy ---- */
 
+/* ---- the subscription of the company (Billing Hub) ---- */
+
+// An address of the site's payment page opens in the browser.
+const open_plans = (url) => { if (!window.Android.openSite(String(url).replace(/^https?:\/\/[^/]+/, ""))) toast("No browser found on this phone.", "bad"); };
+function sub_note() {
+	const n = S.setup.subscription;
+	if (!n || S.note_closed === n.message) return "";
+	return `<div class="sub-note ${n.level === "stop" ? "stop" : ""}" role="status"><span class="grow">${esc(n.message)}</span><button class="btn small" data-act="plans">See plans</button><button class="round" data-act="close-note" aria-label="Close">${icon("x")}</button></div>`;
+}
+
 let toast_timer;
 function toast(message, kind = "") {
+	const pay = /\s*(https?:\/\/\S+\/billing-plan\S*)/.exec(message);
+	if (pay) {
+		sheet("Subscription", `<p class="lead">${esc(message.replace(pay[0], ""))}</p><div class="btn-row"><button class="btn ghost" data-act="sheet-close">Close</button><button class="btn" data-act="plans" data-url="${esc(pay[1])}">See plans</button></div>`);
+		return;
+	}
 	const el = $("#toast");
 	el.textContent = message;
 	el.className = "show " + kind;
