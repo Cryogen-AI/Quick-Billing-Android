@@ -1,0 +1,16 @@
+<!doctype html>
+<!-- Razorpay's checkout, opened by Pay.java over the app. It has no access to the app itself. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body { margin: 0; font: 16px system-ui, sans-serif; color: #55648a; text-align: center; } p { margin-top: 38vh; }</style></head>
+<body><p id="t">Opening the payment…</p>
+<script>
+	var end = function (how) { location.href = "cryogenpay://" + how; };
+	function start() {
+		var options = /*OPTIONS*/ {};
+		options.handler = function () { document.getElementById("t").textContent = "Paid. One moment…"; end("done"); };
+		options.modal = { ondismiss: function () { end("closed"); } };
+		try { new Razorpay(options).open(); } catch (e) { end("offline"); }
+	}
+</script>
+<script src="https://checkout.razorpay.com/v1/checkout.js" onload="start()" onerror="end('offline')"></script>
+</body></html>

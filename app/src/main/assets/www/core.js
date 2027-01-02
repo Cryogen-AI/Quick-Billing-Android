@@ -127,8 +127,6 @@ const icon = (name, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria
 
 /* ---- the subscription of the company (Billing Hub) ---- */
 
-// An address of the site's payment page opens in the browser.
-const open_plans = (url) => { if (!window.Android.openSite(String(url).replace(/^https?:\/\/[^/]+/, ""))) toast("No browser found on this phone.", "bad"); };
 function sub_note() {
 	const n = S.setup.subscription;
 	if (!n || S.note_closed === n.message) return "";
@@ -139,7 +137,7 @@ let toast_timer;
 function toast(message, kind = "") {
 	const pay = /\s*(https?:\/\/\S+\/billing-plan\S*)/.exec(message);
 	if (pay) {
-		sheet("Subscription", `<p class="lead">${esc(message.replace(pay[0], ""))}</p><div class="btn-row"><button class="btn ghost" data-act="sheet-close">Close</button><button class="btn" data-act="plans" data-url="${esc(pay[1])}">Renew</button></div>`);
+		sheet("Subscription", `<p class="lead">${esc(message.replace(pay[0], ""))}</p><div class="btn-row"><button class="btn ghost" data-act="sheet-close">Close</button><button class="btn" data-act="plans">Renew</button></div>`);
 		return;
 	}
 	const el = $("#toast");

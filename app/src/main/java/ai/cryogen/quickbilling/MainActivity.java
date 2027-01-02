@@ -89,6 +89,14 @@ public class MainActivity extends Activity {
 		if (bridge.keepLink(intent)) web.evaluateJavascript("window.QB && QB.link && QB.link()", null);
 	}
 
+	static final int PAY = 7;
+
+	@Override
+	protected void onActivityResult(int request, int result, Intent data) {
+		super.onActivityResult(request, result, data);
+		if (request == PAY) bridge.paid(data == null ? "left" : data.getStringExtra(Pay.HOW));
+	}
+
 	/** Colour of the system bars, following the look chosen in the app. */
 	void setBars(boolean dark) {
 		int color = Color.parseColor(dark ? "#070b1c" : "#f4f6fd");

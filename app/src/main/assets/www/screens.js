@@ -773,7 +773,6 @@ ACT["report-range"] = (b) => { S.report = b.dataset.id; draw(); };
 
 /* ================= taps and forms ================= */
 
-ACT.plans = (b) => open_plans(b.dataset.url || S.setup.subscription.url);
 ACT["close-note"] = (b) => { S.note_closed = S.setup.subscription.message; b.closest(".sub-note").remove(); };
 
 ACT["sheet-close"] = () => close_sheet();

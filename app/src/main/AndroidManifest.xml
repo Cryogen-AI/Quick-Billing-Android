@@ -36,6 +36,13 @@
             </intent-filter>
         </activity>
 
+        <!-- Razorpay's checkout; opens the phone's UPI apps. -->
+        <activity
+            android:name="ai.cryogen.quickbilling.Pay"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|fontScale"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <provider
             android:name="ai.cryogen.quickbilling.Share"
             android:authorities="ai.cryogen.quickbilling.share"

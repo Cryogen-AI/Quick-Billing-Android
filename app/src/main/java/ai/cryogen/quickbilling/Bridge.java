@@ -160,6 +160,30 @@ class Bridge {
 		});
 	}
 
+	private String paying; // the call that waits for the checkout to close
+
+	/** Razorpay's checkout over the app. Answers how it was closed: done, closed, or left (by the app's icon). */
+	@JavascriptInterface
+	public void pay(final String id, final String options) {
+		activity.runOnUiThread(new Runnable() {
+			@Override
+			public void run() {
+				if (paying != null) return;
+				paying = id;
+				activity.startActivityForResult(new Intent(activity, Pay.class).putExtra(Pay.OPTIONS, options)
+						.putExtra(Pay.SITE, session.server()), MainActivity.PAY);
+			}
+		});
+	}
+
+	void paid(String how) {
+		if (paying == null) return;
+		Http.Result r = "offline".equals(how) ? Http.Result.error("The payment page did not open. Check your internet and try again.") : new Http.Result();
+		r.body = how == null ? "closed" : how;
+		answer(paying, r.json());
+		paying = null;
+	}
+
 	synchronized boolean keepLink(Intent intent) {
 		Uri uri = intent == null ? null : intent.getData();
 		if (uri == null || !"signin".equals(uri.getHost())) return false;
