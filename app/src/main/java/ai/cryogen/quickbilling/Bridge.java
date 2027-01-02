@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.media.AudioManager;
 import android.media.ToneGenerator;
 import android.net.Uri;
+import android.os.Bundle;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
 import android.view.HapticFeedbackConstants;
@@ -117,7 +118,26 @@ class Bridge {
 		});
 	}
 
-	/** Google's sign-in, in the phone's browser: Google allows none inside an app. */
+	/** A step of making a new shop, before signing in. */
+	@JavascriptInterface
+	public void signUp(final String id, final String address, final String method, final String body) {
+		pool.execute(new Runnable() {
+			@Override
+			public void run() {
+				try {
+					if (!method.startsWith(Http.SIGN_UP)) throw new Http.Refused("This is not a sign-up step.");
+					answer(id, Http.post(Http.resolve(address), method, body, null).json());
+				} catch (Http.Refused e) {
+					answer(id, Http.Result.error(e.getMessage()).json());
+				}
+			}
+		});
+	}
+
+	/**
+	 * Google's sign-in, which Google allows only in a browser. The extras ask the browser for a
+	 * tab over this app (a Custom Tab); a browser without them opens the page as usual.
+	 */
 	@JavascriptInterface
 	public void browse(final String id, final String address, final String path) {
 		pool.execute(new Runnable() {
@@ -126,7 +146,10 @@ class Bridge {
 				try {
 					if (!path.startsWith("/start?")) throw new Http.Refused("This page can't be opened.");
 					final Uri uri = Uri.parse(Http.resolve(address) + path);
-					activity.startActivity(new Intent(Intent.ACTION_VIEW, uri));
+					Bundle tab = new Bundle();
+					tab.putBinder("android.support.customtabs.extra.SESSION", null);
+					activity.startActivity(new Intent(Intent.ACTION_VIEW, uri).putExtras(tab)
+							.putExtra("android.support.customtabs.extra.TITLE_VISIBILITY", 1));
 					answer(id, new Http.Result().json());
 				} catch (Http.Refused e) {
 					answer(id, Http.Result.error(e.getMessage()).json());

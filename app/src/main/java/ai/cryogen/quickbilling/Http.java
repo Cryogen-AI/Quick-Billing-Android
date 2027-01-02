@@ -17,6 +17,8 @@ import java.util.regex.Pattern;
 /** Calls to quick_billing.api.mobile. */
 final class Http {
 	static final String API = "/api/method/quick_billing.api.mobile.";
+	/** The steps to make a new shop: billing_hub/signup.py. */
+	static final String SIGN_UP = "app_";
 	private static final Charset UTF8 = Charset.forName("UTF-8");
 	private static final Pattern METHOD = Pattern.compile("[a-z_]{1,40}");
 	/** Hosts of the local network: only these may be used without https. */
@@ -112,9 +114,9 @@ final class Http {
 		if (server.isEmpty() || !METHOD.matcher(method).matches()) return r;
 		HttpURLConnection c = null;
 		try {
-			c = (HttpURLConnection) new URL(server + API + method).openConnection();
+			c = (HttpURLConnection) new URL(server + (method.startsWith(SIGN_UP) ? "/api/method/billing_hub.signup." : API) + method).openConnection();
 			c.setConnectTimeout(15000);
-			c.setReadTimeout(60000);
+			c.setReadTimeout(method.startsWith(SIGN_UP) ? 120000 : 60000); // making a shop takes longer
 			c.setInstanceFollowRedirects(false); // never carry the token to another address
 			c.setUseCaches(false);
 			c.setRequestMethod(verb);

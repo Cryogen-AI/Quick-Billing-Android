@@ -276,3 +276,16 @@ dl { display: grid; } dl div { display: flex; justify-content: space-between; ga
 .top .mark { flex: none; width: 42px; height: 42px; margin-right: -2px; }
 .or { display: flex; align-items: center; gap: 14px; margin: 16px 4px 12px; font-size: 14px; color: var(--muted); } .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 #google .btn { width: 100%; gap: 12px; } #google .btn img { width: 22px; height: 22px; } .new-here { margin: 10px 4px 0; text-align: center; font-size: 14px; color: var(--muted); }
+#google .btn + .btn { margin-top: 10px; }
+
+/* ---- making a new shop ---- */
+.join section { padding-top: 10px; } .join-top { display: flex; align-items: center; gap: 9px; margin: 0 0 10px -6px; font-size: 18px; font-weight: 700; } .join-top img { width: 34px; height: 34px; object-fit: contain; }
+.join-steps { display: flex; gap: 8px; margin: 0 4px 20px; padding: 0; list-style: none; font-size: 13.5px; font-weight: 600; color: var(--muted); } .join-steps li { flex: 1; padding-top: 8px; border-top: 4px solid var(--line); } .join-steps .on { border-color: var(--brand); color: var(--accent); }
+.join .lead { white-space: normal; overflow-wrap: anywhere; } .join .lead b { color: var(--text); }
+.join input.code { font-size: 26px; font-weight: 700; letter-spacing: 9px; } .join .wrong { box-shadow: inset 0 0 0 2px var(--red); }
+.input select { flex: 1; min-width: 0; width: 100%; height: 52px; padding: 0 40px 0 14px; border: 0; outline: 0; background: none; color: inherit; font: inherit; appearance: none; -webkit-appearance: none; } .input select option { background: var(--surface); color: var(--text); } .input select + .i { margin: 0 14px 0 -34px; width: 18px; height: 18px; pointer-events: none; }
+.join-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 4px; margin-top: 12px; font-size: 14.5px; color: var(--muted); }
+.login form.join-plans { gap: 12px; padding: 0; } .join-plans .btn { margin-top: 8px; } .join-plan { position: relative; display: block; } .login .join-plan { color: var(--text); } .join-plan input { position: absolute; opacity: 0; }
+.join-plan > span { display: grid; gap: 3px; padding: 16px 52px 16px 17px; border-radius: 18px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line); } .join-plan b { font-size: 17px; } .join-plan strong { font-size: 27px; line-height: 1.2; } .join-plan strong small { font-weight: 500; }
+.join-plan > span::after { content: ""; position: absolute; top: 18px; right: 17px; width: 22px; height: 22px; border: 2px solid var(--line); border-radius: 50%; box-sizing: border-box; } .join-plan input:checked + span { box-shadow: inset 0 0 0 2px var(--brand); } .join-plan input:checked + span::after { border: 7px solid var(--brand); } .join-plan input:focus-visible + span { outline: 3px solid var(--brand); outline-offset: 2px; }
+.login .join-wait { padding-top: 30vh; text-align: center; } .spinner { width: 52px; height: 52px; margin: 0 auto 20px; border: 5px solid var(--line); border-top-color: var(--brand); border-radius: 50%; animation: spin 1s linear infinite; }

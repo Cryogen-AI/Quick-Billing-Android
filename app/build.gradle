@@ -10,8 +10,8 @@ android {
         applicationId "ai.cryogen.quickbilling"
         minSdk 24
         targetSdk 36
-        versionCode 8
-        versionName "1.5.0" // also in BuildInfo.java
+        versionCode 10
+        versionName "1.7.0" // also in BuildInfo.java
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
