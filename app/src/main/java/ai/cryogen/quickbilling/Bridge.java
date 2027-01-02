@@ -27,6 +27,7 @@ class Bridge {
 	private final WebView web;
 	private final Session session;
 	private final ExecutorService pool = Executors.newFixedThreadPool(4);
+	private String link; // the address the browser opened this app with
 	private WebView printing; // kept while Android's print window uses it
 
 	Bridge(MainActivity activity, WebView web) {
@@ -99,6 +100,56 @@ class Bridge {
 				}
 			}
 		});
+	}
+
+	/** What a site offers before signing in: {"google", "signup"}. */
+	@JavascriptInterface
+	public void site(final String id, final String address) {
+		pool.execute(new Runnable() {
+			@Override
+			public void run() {
+				try {
+					answer(id, Http.post(Http.resolve(address), "ping", "{}", null).json());
+				} catch (Http.Refused e) {
+					answer(id, Http.Result.error(e.getMessage()).json());
+				}
+			}
+		});
+	}
+
+	/** Google's sign-in, in the phone's browser: Google allows none inside an app. */
+	@JavascriptInterface
+	public void browse(final String id, final String address, final String path) {
+		pool.execute(new Runnable() {
+			@Override
+			public void run() {
+				try {
+					if (!path.startsWith("/start?")) throw new Http.Refused("This page can't be opened.");
+					final Uri uri = Uri.parse(Http.resolve(address) + path);
+					activity.startActivity(new Intent(Intent.ACTION_VIEW, uri));
+					answer(id, new Http.Result().json());
+				} catch (Http.Refused e) {
+					answer(id, Http.Result.error(e.getMessage()).json());
+				} catch (ActivityNotFoundException e) {
+					answer(id, Http.Result.error("No browser found on this phone.").json());
+				}
+			}
+		});
+	}
+
+	synchronized boolean keepLink(Intent intent) {
+		Uri uri = intent == null ? null : intent.getData();
+		if (uri == null || !"signin".equals(uri.getHost())) return false;
+		link = uri.toString();
+		return true;
+	}
+
+	/** The address this app was opened with, once. */
+	@JavascriptInterface
+	public synchronized String takeLink() {
+		String taken = link == null ? "" : link;
+		link = null;
+		return taken;
 	}
 
 	@JavascriptInterface

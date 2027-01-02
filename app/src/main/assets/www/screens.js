@@ -12,7 +12,7 @@ async function start() {
 	const info = JSON.parse(window.Android.info());
 	Object.assign(S, { server: info.server, version: info.version });
 	apply_theme();
-	if (!info.signed_in) return login_screen();
+	if (!info.signed_in) { login_screen(); return QB.link(); }
 	const saved = store.get("session");
 	if (saved) { set_session(saved); } else app.innerHTML = `<main class="page">${loading(5)}</main>`;
 	try {
@@ -78,11 +78,55 @@ function login_screen(message) {
 			${field("pwd", "Password", { ico: "lock", type: "password", attrs: 'autocomplete="current-password"', after: '<button type="button" class="text-btn" data-act="show-password">Show</button>' })}
 			<button class="btn big" type="submit">Login ${icon("next")}</button>
 			${live ? `<p class="site-line">${icon("globe")}<span>${esc(site.replace("https://", ""))}</span><button type="button" class="text-btn" data-act="change-site">Change site</button></p>` : ""}
-		</form><p class="powered"><span>Powered by <b>Cryogen.AI</b></span></p></section></main>`;
+		</form><div id="google"></div><p class="powered"><span>Powered by <b>Cryogen.AI</b></span></p></section></main>`;
+	offer_google(site);
+	$("#f-server").addEventListener("change", (e) => { $("#google").innerHTML = ""; offer_google(e.target.value.trim()); });
 }
+/* ---- Continue with Google: signs in, or makes a new shop on the site's /start page ---- */
+
+// The button shows only when the site has Google set up.
+async function offer_google(site) {
+	try {
+		const on = unwrap(await QB.native("site", site)), box = $("#google");
+		if (!box || !on.google) return;
+		box.innerHTML = `<p class="or"><span>or</span></p><button class="btn ghost big" data-act="google"><img src="google.svg" alt="">Continue with Google</button>${on.signup ? '<p class="new-here">New here? This also makes your shop, with a free trial.</p>' : ""}`;
+	} catch (e) { /* no answer: the password form says so when it is used */ }
+}
+const b64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
+ACT.google = (b) => busy(b, async () => {
+	// Only this phone knows the secret; the site gets its fingerprint (PKCE).
+	const server = $("#f-server").value.trim(), verifier = b64url(crypto.getRandomValues(new Uint8Array(32)));
+	const device = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+	store.set("google", { server, verifier, at: Date.now() });
+	const r = await QB.native("browse", server, `/start?app=quick_billing&device=${device}`);
+	if (r.error) { store.set("google", null); toast(r.error, "bad"); }
+});
+// The browser opened the app again.
+QB.link = async () => {
+	const code = /[?&]code=([\w-]+)/.exec(window.Android.takeLink() || ""), kept = store.get("google");
+	if (!code || !kept || JSON.parse(window.Android.info()).signed_in) return;
+	store.set("google", null);
+	app.innerHTML = `<main class="page center"><p class="lead">Signing in…</p>${loading(3)}</main>`;
+	try {
+		await signed_in(unwrap(await QB.native("login", kept.server, JSON.stringify({ google_code: code[1], verifier: kept.verifier }))));
+	} catch (e) {
+		if (!e.handled) login_screen(e.status === 401 ? "This sign-in has expired. Press Continue with Google again." : e.message);
+	}
+};
+
 ACT["show-password"] = (b) => { const i = $("#f-pwd"); const show = i.type === "password"; i.type = show ? "text" : "password"; b.textContent = show ? "Hide" : "Show"; };
 
 ACT["change-site"] = (b) => { b.closest("p").remove(); $(".site-field").classList.remove("hidden"); $("#f-server").select(); };
+
+async function signed_in(res) {
+	S.server = JSON.parse(window.Android.info()).server;
+	store.set("last_server", S.server);
+	set_session(res);
+	await load_company();
+	S.stack = []; S.tab = "home"; S.period = "today";
+	shell();
+	resume_pending();
+}
 
 const SUBMIT = {};
 SUBMIT.login = async (form, extra = {}) => {
@@ -97,13 +141,8 @@ SUBMIT.login = async (form, extra = {}) => {
 			const code = await sheet("Verification code", `<form data-submit="otp"><p class="lead">${esc(res.prompt)}</p>${field("otp", "Code", { attrs: 'inputmode="numeric" autocomplete="one-time-code" maxlength="8"' })}<button class="btn big">Verify</button></form>`, (el) => $("input", el).focus());
 			return code ? SUBMIT.login(form, { otp: code, tmp_id: res.tmp_id }) : undefined;
 		}
-		S.server = JSON.parse(window.Android.info()).server;
-		store.set("last_server", S.server); store.set("last_user", data.usr);
-		set_session(res);
-		await load_company();
-		S.stack = []; S.tab = "home"; S.period = "today";
-		shell();
-		resume_pending();
+		store.set("last_user", data.usr);
+		await signed_in(res);
 	} catch (e) {
 		if (e.handled) return;
 		if (!(e instanceof ApiError)) console.error(e);

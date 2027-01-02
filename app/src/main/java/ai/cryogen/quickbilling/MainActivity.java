@@ -74,11 +74,19 @@ public class MainActivity extends Activity {
 		web.setWebViewClient(new Assets());
 		web.setWebChromeClient(new Chrome());
 		bridge = new Bridge(this, web);
+		if (state == null) bridge.keepLink(getIntent());
 		web.addJavascriptInterface(bridge, "Android");
 		boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
 				== Configuration.UI_MODE_NIGHT_YES;
 		setBars(dark);
 		web.loadUrl(ORIGIN + "index.html");
+	}
+
+	/** Opened again by the browser, after Google. */
+	@Override
+	protected void onNewIntent(Intent intent) {
+		super.onNewIntent(intent);
+		if (bridge.keepLink(intent)) web.evaluateJavascript("window.QB && QB.link && QB.link()", null);
 	}
 
 	/** Colour of the system bars, following the look chosen in the app. */
